@@ -16,6 +16,12 @@ button{background:#0a6cff;color:#fff;border:0}
 <body>
 <h1>Plazum</h1>
 <p>Compra y vende en Arequipa y todo el Perú</p>
+
+<button id="entrar" onclick="entrar()">Entrar con Google para publicar</button>
+
+<div id="formulario" hidden>
+<p id="saludo"></p>
+<button onclick="salir()">Cerrar sesión</button>
 <input id="vendedor" placeholder="Tu nombre">
 <input id="celular" type="tel" placeholder="Tu WhatsApp (9 dígitos)">
 <input id="titulo" placeholder="Título del anuncio">
@@ -27,16 +33,46 @@ button{background:#0a6cff;color:#fff;border:0}
 </select>
 <input id="foto" type="file" accept="image/*">
 <button id="btn" onclick="publicar()">Publicar</button>
+</div>
+
 <h3>Anuncios</h3>
 <input id="buscar" placeholder="Buscar..." oninput="pintar()">
 <div id="lista">Cargando...</div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-const URL_API = "https://atugnnfyiijobhctbzuh.supabase.co/rest/v1/anuncios";
+const BASE = "https://atugnnfyiijobhctbzuh.supabase.co";
+const URL_API = BASE + "/rest/v1/anuncios";
 const KEY = "sb_publishable_5B5Ea_rBkT-EcqmvYpwblQ__-oLUJ-F";
 const $ = id => document.getElementById(id);
 const limpio = t => String(t ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 let datos = [];
+let db;
+
+function iniciarSesion(){
+  db = window.supabase.createClient(BASE, KEY);
+  db.auth.onAuthStateChange((evento, sesion) => {
+    $("entrar").hidden = !!sesion;
+    $("formulario").hidden = !sesion;
+    if(sesion){
+      const nombre = sesion.user.user_metadata.full_name || sesion.user.email;
+      $("saludo").textContent = "Hola, " + nombre;
+      if(!$("vendedor").value) $("vendedor").value = nombre;
+    }
+  });
+}
+
+async function entrar(){
+  const {error} = await db.auth.signInWithOAuth({
+    provider: "google",
+    options: {redirectTo: location.origin + location.pathname}
+  });
+  if(error) alert("No se pudo entrar: " + error.message);
+}
+
+async function salir(){
+  await db.auth.signOut();
+}
 
 async function cargar(){
   const r = await fetch(URL_API + "?select=*&order=creado.desc&limit=30", {headers:{apikey:KEY}});
@@ -94,7 +130,9 @@ async function publicar(){
   }catch(e){ alert("No se publicó: " + e); }
   $("btn").disabled = false;
 }
+
 cargar();
+iniciarSesion();
 </script>
 </body>
 </html>
