@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial;margin:0 auto;max-width:600px;padding:12px;background:#f4f6f8;color:#222}
+h1{background:#0a6cff;color:#fff;text-align:center;padding:12px;border-radius:10px}
+input,select,button{width:100%;box-sizing:border-box;padding:10px;margin:5px 0;font-size:16px;border:1px solid #ccc;border-radius:8px}
+button{background:#0a6cff;color:#fff;border:0}
+.card{background:#fff;padding:10px;margin:10px 0;border-radius:10px}
+.card img{width:100%;border-radius:8px}
+.wa{display:block;background:#25d366;color:#fff;text-align:center;padding:10px;border-radius:8px;text-decoration:none}
+</style>
+</head>
+<body>
+<h1>Plazum</h1>
+<p>Compra y vende en Arequipa y todo el Perú</p>
+<input id="vendedor" placeholder="Tu nombre">
+<input id="celular" type="tel" placeholder="Tu WhatsApp (9 dígitos)">
+<input id="titulo" placeholder="Título del anuncio">
+<input id="precio" type="number" placeholder="Precio en soles">
+<select id="categoria">
+<option>Vehículos</option><option>Inmuebles</option><option>Tecnología</option>
+<option>Hogar</option><option>Ropa</option><option>Animales</option>
+<option>Servicios</option><option>Busco</option><option>Ofrezco</option>
+</select>
+<input id="foto" type="file" accept="image/*">
+<button id="btn" onclick="publicar()">Publicar</button>
+<h3>Anuncios</h3>
+<input id="buscar" placeholder="Buscar..." oninput="pintar()">
+<div id="lista">Cargando...</div>
+
+<script>
+const URL_API = "https://atugnnfyiijobhctbzuh.supabase.co/rest/v1/anuncios";
+const KEY = "sb_publishable_5B5Ea_rBkT-EcqmvYpwblQ__-oLUJ-F";
+const $ = id => document.getElementById(id);
+const limpio = t => String(t ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+let datos = [];
+
+async function cargar(){
+  const r = await fetch(URL_API + "?select=*&order=creado.desc&limit=30", {headers:{apikey:KEY}});
+  if(!r.ok){ $("lista").textContent = "Error: " + await r.text(); return; }
+  datos = await r.json();
+  pintar();
+}
+
+function pintar(){
+  const q = $("buscar").value.toLowerCase();
+  $("lista").innerHTML = datos.filter(a => (a.titulo || "").toLowerCase().includes(q)).map(a => {
+    let n = String(a.celular || "").replace(/\D/g, "");
+    if(n.length === 9) n = "51" + n;
+    return `<div class="card">
+      ${a.foto ? `<img src="${limpio(a.foto)}">` : ""}
+      <h4>${limpio(a.titulo)}</h4>
+      <b>S/ ${limpio(a.precio)}</b>
+      <p>${limpio(a.categoria)} · ${limpio(a.vendedor)}</p>
+      <a class="wa" target="_blank" href="https://wa.me/${n}">Escribir por WhatsApp</a>
+    </div>`;
+  }).join("") || "Aún no hay anuncios.";
+}
+
+function achicar(archivo){
+  return new Promise((ok, mal) => {
+    if(!archivo) return ok("");
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      const e = Math.min(1, 600 / img.width);
+      c.width = img.width * e; c.height = img.height * e;
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      ok(c.toDataURL("image/jpeg", 0.6));
+    };
+    img.onerror = mal;
+    img.src = URL.createObjectURL(archivo);
+  });
+}
+
+async function publicar(){
+  const a = {};
+  ["vendedor","celular","titulo","precio","categoria"].forEach(k => a[k] = $(k).value.trim());
+  if(!a.vendedor || !a.celular || !a.titulo || !a.precio) return alert("Completa todos los datos");
+  $("btn").disabled = true;
+  try{
+    a.foto = await achicar($("foto").files[0]);
+    const r = await fetch(URL_API, {
+      method:"POST",
+      headers:{apikey:KEY, "Content-Type":"application/json"},
+      body:JSON.stringify(a)
+    });
+    if(!r.ok) throw await r.text();
+    $("titulo").value = $("precio").value = $("foto").value = "";
+    await cargar();
+  }catch(e){ alert("No se publicó: " + e); }
+  $("btn").disabled = false;
+}
+cargar();
+</script>
+</body>
+</html>
