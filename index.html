@@ -373,3 +373,80 @@ pintarCats();
 </script>
 </body>
 </html>
+<script>
+let favs = new Set();
+let verFavs = false;
+
+const estiloFav = document.createElement("style");
+estiloFav.textContent = ".cor{position:absolute;top:6px;right:6px;width:34px !important;height:34px;padding:0 !important;margin:0 !important;border-radius:50% !important;background:#fff !important;font-size:18px !important;border:0 !important;box-shadow:0 1px 4px #0003}";
+document.head.appendChild(estiloFav);
+
+async function cargarFavs(){
+  favs = new Set();
+  if(usuario){
+    const {data} = await db.from("favoritos").select("anuncio_id");
+    (data || []).forEach(f => favs.add(f.anuncio_id));
+  } else {
+    verFavs = false;
+  }
+  pintar();
+}
+
+const cargarOriginal = cargar;
+cargar = async function(){
+  await cargarOriginal();
+  await cargarFavs();
+};
+
+const pintarOriginal = pintar;
+pintar = function(){
+  const todos = datos;
+  if(verFavs) datos = todos.filter(a => favs.has(a.id));
+  pintarOriginal();
+  datos = todos;
+  if(verFavs) $("tit-dest").textContent = "🤍 Mis favoritos";
+  document.querySelectorAll("#lista .card").forEach(c => {
+    const b = c.querySelector(".rep");
+    if(!b) return;
+    const id = Number(b.getAttribute("onclick").replace(/\D/g, ""));
+    const h = document.createElement("button");
+    h.className = "cor";
+    h.textContent = favs.has(id) ? "❤️" : "🤍";
+    h.onclick = () => alternarFav(id);
+    c.appendChild(h);
+  });
+};
+
+async function alternarFav(id){
+  if(!usuario){ entrar(); return; }
+  if(favs.has(id)){
+    await db.from("favoritos").delete().eq("anuncio_id", id).eq("usuario_id", usuario.id);
+    favs.delete(id);
+  } else {
+    const {error} = await db.from("favoritos").insert({usuario_id: usuario.id, anuncio_id: id});
+    if(error){ alert("No se pudo guardar: " + error.message); return; }
+    favs.add(id);
+  }
+  pintar();
+}
+
+favoritos = function(){
+  if(!usuario){ entrar(); return; }
+  verFavs = true;
+  soloMios = false;
+  catActual = "";
+  pintarCats();
+  modo("comprar");
+  marcar("b-fav");
+  $("sec-dest").scrollIntoView({behavior:"smooth"});
+};
+
+const inicioO = inicio;
+inicio = function(){ verFavs = false; inicioO(); };
+const misO = misAnuncios;
+misAnuncios = function(){ verFavs = false; misO(); };
+const catO = elegirCat;
+elegirCat = function(c){ verFavs = false; catO(c); };
+</script>
+</body>
+</html>
