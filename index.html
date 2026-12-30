@@ -517,3 +517,27 @@ pintarCats();
 .cat img{width:74px;height:74px;margin:0 auto 6px}
 .cat{padding:12px 4px}
 </style>
+<style>
+.cat img{width:64px;height:64px;margin:0 auto 4px}
+</style>
+<script>
+let catsAbiertas = false;
+
+function alternarCats(){
+  catsAbiertas = !catsAbiertas;
+  pintarCats();
+}
+
+pintarCats = function(){
+  const principales = CATS.filter(c => c[1] !== "Todas");
+  const lista = catsAbiertas ? principales : principales.slice(0, 3);
+  let html = lista.map(c =>
+    `<div class="cat ${catActual === c[1] ? "on" : ""}" onclick="elegirCat('${c[1]}')">
+      <img src="${ICONOS[c[1]]}" alt="" onerror="this.outerHTML='<i>${c[0]}</i>'">${c[1]}</div>`
+  ).join("");
+  html += `<div class="cat" onclick="alternarCats()">
+    <img src="categorias.png" alt="" onerror="this.outerHTML='<i>⋯</i>'">${catsAbiertas ? "Menos categorías" : "Más categorías"}</div>`;
+  $("cats").innerHTML = html;
+};
+pintarCats();
+</script>
