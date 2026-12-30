@@ -541,3 +541,39 @@ pintarCats = function(){
 };
 pintarCats();
 </script>
+<style>
+#panelCuenta{position:fixed;inset:0;background:#0a1a5c66;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+#panelCuenta[hidden]{display:none}
+#panelCuenta .caja{background:#fff;width:100%;max-width:900px;border-radius:24px 24px 0 0;padding:20px 18px 28px;box-shadow:0 -8px 30px #0a1a5c44}
+#panelCuenta .perfil{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+#panelCuenta .perfil img,#panelCuenta .perfil .ini{width:56px;height:56px;border-radius:50%;object-fit:cover;background:linear-gradient(#2b8cff,#0047e0);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold}
+#panelCuenta .perfil b{display:block;font-size:17px}
+#panelCuenta .perfil span{font-size:13px;color:#667}
+#panelCuenta button{width:100%;padding:13px;margin:5px 0;font-size:16px;border:0;border-radius:14px;background:linear-gradient(#fff,#e8f1ff);color:#0a2a8a;font-weight:bold;box-shadow:0 2px 6px #2a5bb52e}
+#panelCuenta button.salir{background:#ffeaea;color:#c62828}
+#panelCuenta button.cerrar{background:none;box-shadow:none;color:#667;font-weight:normal}
+</style>
+
+<div id="panelCuenta" hidden onclick="if(event.target===this)this.hidden=true">
+  <div class="caja">
+    <div class="perfil"><div id="pcFoto"></div><div><b id="pcNombre"></b><span id="pcCorreo"></span></div></div>
+    <button onclick="$('panelCuenta').hidden=true;misAnuncios()">Mis anuncios</button>
+    <button onclick="$('panelCuenta').hidden=true;favoritos()">Mis favoritos</button>
+    <button class="salir" onclick="$('panelCuenta').hidden=true;salir()">Cerrar sesión</button>
+    <button class="cerrar" onclick="$('panelCuenta').hidden=true">Cancelar</button>
+  </div>
+</div>
+
+<script>
+cuenta = function(){
+  if(!usuario){ entrar(); return; }
+  const m = usuario.user_metadata || {};
+  const nombre = m.full_name || usuario.email;
+  $("pcNombre").textContent = nombre;
+  $("pcCorreo").textContent = usuario.email;
+  $("pcFoto").innerHTML = m.avatar_url
+    ? `<img src="${limpio(m.avatar_url)}" alt="">`
+    : `<div class="ini">${limpio(nombre.charAt(0).toUpperCase())}</div>`;
+  $("panelCuenta").hidden = false;
+};
+</script>
