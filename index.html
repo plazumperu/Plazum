@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plazum</title>
 <style>
 body{font-family:Arial;margin:0 auto;max-width:600px;padding:12px;background:#f4f6f8;color:#222}
 h1{background:#0a6cff;color:#fff;text-align:center;padding:12px;border-radius:10px}
@@ -17,7 +18,7 @@ button{background:#0a6cff;color:#fff;border:0}
 <h1>Plazum</h1>
 <p>Compra y vende en Arequipa y todo el Perú</p>
 
-<button id="entrar" onclick="entrar()">Entrar con Google para publicar</button>
+<button id="entrar" onclick="entrar()">Entrar con Google</button>
 
 <div id="formulario" hidden>
 <p id="saludo"></p>
@@ -42,25 +43,24 @@ button{background:#0a6cff;color:#fff;border:0}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const BASE = "https://atugnnfyiijobhctbzuh.supabase.co";
-const URL_API = BASE + "/rest/v1/anuncios";
 const KEY = "sb_publishable_5B5Ea_rBkT-EcqmvYpwblQ__-oLUJ-F";
 const $ = id => document.getElementById(id);
 const limpio = t => String(t ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const db = window.supabase.createClient(BASE, KEY);
 let datos = [];
-let db;
+let usuario = null;
 
-function iniciarSesion(){
-  db = window.supabase.createClient(BASE, KEY);
-  db.auth.onAuthStateChange((evento, sesion) => {
-    $("entrar").hidden = !!sesion;
-    $("formulario").hidden = !sesion;
-    if(sesion){
-      const nombre = sesion.user.user_metadata.full_name || sesion.user.email;
-      $("saludo").textContent = "Hola, " + nombre;
-      if(!$("vendedor").value) $("vendedor").value = nombre;
-    }
-  });
-}
+db.auth.onAuthStateChange((evento, sesion) => {
+  usuario = sesion ? sesion.user : null;
+  $("entrar").hidden = !!usuario;
+  $("formulario").hidden = !usuario;
+  if(usuario){
+    const nombre = usuario.user_metadata.full_name || usuario.email;
+    $("saludo").textContent = "Hola, " + nombre;
+    if(!$("vendedor").value) $("vendedor").value = nombre;
+  }
+  setTimeout(cargar, 0);
+});
 
 async function entrar(){
   const {error} = await db.auth.signInWithOAuth({
@@ -75,9 +75,11 @@ async function salir(){
 }
 
 async function cargar(){
-  const r = await fetch(URL_API + "?select=*&order=creado.desc&limit=30", {headers:{apikey:KEY}});
-  if(!r.ok){ $("lista").textContent = "Error: " + await r.text(); return; }
-  datos = await r.json();
+  const columnas = usuario ? "*" : "id,titulo,precio,categoria,vendedor,foto,creado";
+  const {data, error} = await db.from("anuncios").select(columnas)
+    .order("creado", {ascending:false}).limit(30);
+  if(error){ $("lista").textContent = "Error: " + error.message; return; }
+  datos = data;
   pintar();
 }
 
@@ -86,12 +88,15 @@ function pintar(){
   $("lista").innerHTML = datos.filter(a => (a.titulo || "").toLowerCase().includes(q)).map(a => {
     let n = String(a.celular || "").replace(/\D/g, "");
     if(n.length === 9) n = "51" + n;
+    const contacto = usuario
+      ? `<a class="wa" target="_blank" href="https://wa.me/${n}">Escribir por WhatsApp</a>`
+      : `<button onclick="entrar()">Entra para ver el WhatsApp</button>`;
     return `<div class="card">
       ${a.foto ? `<img src="${limpio(a.foto)}">` : ""}
       <h4>${limpio(a.titulo)}</h4>
       <b>S/ ${limpio(a.precio)}</b>
       <p>${limpio(a.categoria)} · ${limpio(a.vendedor)}</p>
-      <a class="wa" target="_blank" href="https://wa.me/${n}">Escribir por WhatsApp</a>
+      ${contacto}
     </div>`;
   }).join("") || "Aún no hay anuncios.";
 }
@@ -113,26 +118,20 @@ function achicar(archivo){
 }
 
 async function publicar(){
-  const a = {};
+  if(!usuario) return alert("Primero entra con Google");
+  const a = {usuario_id: usuario.id};
   ["vendedor","celular","titulo","precio","categoria"].forEach(k => a[k] = $(k).value.trim());
   if(!a.vendedor || !a.celular || !a.titulo || !a.precio) return alert("Completa todos los datos");
   $("btn").disabled = true;
   try{
     a.foto = await achicar($("foto").files[0]);
-    const r = await fetch(URL_API, {
-      method:"POST",
-      headers:{apikey:KEY, "Content-Type":"application/json"},
-      body:JSON.stringify(a)
-    });
-    if(!r.ok) throw await r.text();
+    const {error} = await db.from("anuncios").insert(a);
+    if(error) throw error.message;
     $("titulo").value = $("precio").value = $("foto").value = "";
     await cargar();
   }catch(e){ alert("No se publicó: " + e); }
   $("btn").disabled = false;
 }
-
-cargar();
-iniciarSesion();
 </script>
 </body>
 </html>
