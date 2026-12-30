@@ -1007,3 +1007,23 @@ document.title = "Plazun";
 const pieCuenta = document.querySelector("#panelCuenta .pie");
 if(pieCuenta) pieCuenta.innerHTML = "<b>Plazun</b> • Arequipa";
 </script>
+<style>
+.hero{min-height:260px}
+.hero::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,#ffffffcc 0%,#ffffff55 35%,#ffffff00 65%)}
+body.oscuro .hero::before{background:linear-gradient(90deg,#000000aa 0%,#00000055 38%,#00000000 65%) !important}
+body.oscuro .hero{filter:brightness(1.1) saturate(1.1)}
+body.oscuro .cat img,body.oscuro .card img{filter:brightness(1.2) saturate(1.15) !important}
+</style>
+
+<script>
+actualizarBanner = function(){
+  const lugar = ciudadActual === "Todo el Perú" ? "todo el Perú" : ciudadActual;
+  document.querySelector(".hero h2").innerHTML =
+    'Compra y vende<br>en ' + limpio(lugar) + '<br><b>sin redes complicadas</b>';
+  const foto = FOTO_BANNER[ciudadActual] || FOTO_BANNER["Todo el Perú"];
+  document.querySelector(".hero").style.background =
+    'url("' + foto + '") center right/cover no-repeat,' +
+    'linear-gradient(135deg,#f4f9ff,#8fc2ff 60%,#3d8bff)';
+};
+actualizarBanner();
+</script>
