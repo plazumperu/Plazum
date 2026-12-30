@@ -489,3 +489,27 @@ for (const id in trazos) {
     '<svg viewBox="0 0 24 24"><path d="' + trazos[id] + '"/></svg>';
 }
 </script>
+<style>
+.cat img{width:54px;height:54px;object-fit:contain;display:block;margin:0 auto 4px;filter:drop-shadow(0 6px 5px #0a2a8a44)}
+</style>
+<script>
+const ICONOS = {
+  "Inmuebles":"inmuebles.png",
+  "Vehículos":"vehiculos.png",
+  "Maquinaria":"maquinaria.png",
+  "Tecnología":"tecnologia.png",
+  "Hogar":"hogar.png",
+  "Mascotas":"mascotas.png",
+  "Servicios":"servicios.png",
+  "Todas":"categorias.png"
+};
+pintarCats = function(){
+  $("cats").innerHTML = CATS.map(c =>
+    `<div class="cat ${catActual === c[1] ? "on" : ""}" onclick="elegirCat('${c[1]}')">
+      <img src="${ICONOS[c[1]]}" alt="" onerror="this.outerHTML='<i>${c[0]}</i>'">
+      ${c[1] === "Todas" ? "Más categorías" : c[1]}
+    </div>`
+  ).join("");
+};
+pintarCats();
+</script>
