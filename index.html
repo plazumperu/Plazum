@@ -5,41 +5,79 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plazum</title>
 <style>
-body{font-family:Arial;margin:0 auto;max-width:600px;padding:12px;background:#f4f6f8;color:#222}
-h1{background:#0a6cff;color:#fff;text-align:center;padding:12px;border-radius:10px}
-input,select,button{width:100%;box-sizing:border-box;padding:10px;margin:5px 0;font-size:16px;border:1px solid #ccc;border-radius:8px}
-button{background:#0a6cff;color:#fff;border:0}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0 auto;max-width:900px;background:#f4f6f8;color:#222}
+header{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:6px;font-weight:bold;font-size:24px;color:#0a2a8a}
+.logo span{background:#0a6cff;color:#fff;border-radius:8px;padding:2px 10px}
+#buscar{flex:1;min-width:140px;padding:10px;font-size:16px;border:1px solid #ccc;border-radius:20px;margin:0}
+.btn{padding:10px 14px;font-size:15px;border:0;border-radius:10px;background:#0a6cff;color:#fff;cursor:pointer}
+.btn.claro{background:#fff;color:#222;border:1px solid #ddd}
+.btn.amarillo{background:#ffc400;color:#222;font-weight:bold}
+.hero{background:linear-gradient(135deg,#dbeaff,#7fb2ff);padding:24px 16px}
+.hero h2{margin:0;font-size:28px;color:#0b1b4d}
+.hero h2 b{color:#0a6cff}
+.hero p{color:#223;max-width:420px}
+.tabs{display:flex;gap:6px;padding:10px 12px}
+.tab{flex:1;padding:12px;text-align:center;background:#e9edf2;border-radius:10px;cursor:pointer;font-weight:bold;font-size:14px}
+.tab.on{background:#fff;color:#0a6cff;box-shadow:0 1px 4px #0002}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 12px}
+.cat{background:#fff;border-radius:12px;padding:10px 4px;text-align:center;font-size:13px;cursor:pointer;border:2px solid transparent}
+.cat.on{border-color:#0a6cff}
+.cat i{display:block;font-style:normal;font-size:26px}
+.cuerpo{padding:12px}
+input,select,button.full{width:100%;padding:10px;margin:5px 0;font-size:16px;border:1px solid #ccc;border-radius:8px}
+button.full{background:#0a6cff;color:#fff;border:0}
 .card{background:#fff;padding:10px;margin:10px 0;border-radius:10px}
 .card img{width:100%;border-radius:8px}
-.wa{display:block;background:#25d366;color:#fff;text-align:center;padding:10px;border-radius:8px;text-decoration:none}
-.rep{background:#eee;color:#666;font-size:14px;padding:6px}
+.wa{display:block;background:#25d366;color:#fff;text-align:center;padding:10px;border-radius:8px;text-decoration:none;margin:5px 0}
+.rep{background:#eee !important;color:#666 !important;font-size:14px !important;padding:6px !important}
+#formulario{background:#fff;padding:12px;border-radius:12px;margin-bottom:12px}
 </style>
 </head>
 <body>
-<h1>Plazum</h1>
-<p>Compra y vende en Arequipa y todo el Perú</p>
 
-<button id="entrar" onclick="entrar()">Entrar con Google</button>
+<header>
+<div class="logo"><span>P</span>Plazum</div>
+<button class="btn claro">📍 Arequipa</button>
+<input id="buscar" placeholder="Buscar productos, servicios..." oninput="pintar()">
+<button class="btn claro" id="cuenta" onclick="cuenta()">Entrar</button>
+<button class="btn" onclick="publicarAhora()">+ Publicar ahora</button>
+</header>
 
+<div class="hero">
+<h2>Compra y vende<br>en Arequipa<br><b>sin redes complicadas</b></h2>
+<p>Publica en un minuto, encuentra lo que buscas y contacta directo por WhatsApp.</p>
+<button class="btn amarillo" onclick="publicarAhora()">+ Publicar ahora →</button>
+</div>
+
+<div class="tabs">
+<div class="tab on" id="t-comprar" onclick="modo('comprar')">🛒 Comprar</div>
+<div class="tab" id="t-vender" onclick="modo('vender')">🏷️ Vender</div>
+<div class="tab" id="t-busco" onclick="modo('busco')">🔍 Busco y Ofrezco</div>
+</div>
+
+<div class="cats" id="cats"></div>
+
+<div class="cuerpo">
 <div id="formulario" hidden>
 <p id="saludo"></p>
-<button onclick="salir()">Cerrar sesión</button>
 <input id="vendedor" placeholder="Tu nombre">
 <input id="celular" type="tel" placeholder="Tu WhatsApp (9 dígitos)">
 <input id="titulo" placeholder="Título del anuncio">
 <input id="precio" type="number" placeholder="Precio en soles">
 <select id="categoria">
-<option>Vehículos</option><option>Inmuebles</option><option>Tecnología</option>
-<option>Hogar</option><option>Ropa</option><option>Animales</option>
-<option>Servicios</option><option>Busco</option><option>Ofrezco</option>
+<option>Inmuebles</option><option>Vehículos</option><option>Maquinaria</option>
+<option>Tecnología</option><option>Hogar</option><option>Mascotas</option>
+<option>Servicios</option><option>Busco</option><option>Ofrezco</option><option>Otros</option>
 </select>
 <input id="foto" type="file" accept="image/*">
-<button id="btn" onclick="publicar()">Publicar</button>
+<button class="full" id="btn" onclick="publicar()">Publicar</button>
 </div>
 
-<h3>Anuncios</h3>
-<input id="buscar" placeholder="Buscar..." oninput="pintar()">
+<h3 id="titulolista">Anuncios</h3>
 <div id="lista">Cargando...</div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -50,15 +88,59 @@ const limpio = t => String(t ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt
 const db = window.supabase.createClient(BASE, KEY);
 let datos = [];
 let usuario = null;
+let catActual = "";
+let modoActual = "comprar";
+
+const CATS = [
+  ["🏠","Inmuebles"],["🚗","Vehículos"],["🚜","Maquinaria"],["📱","Tecnología"],
+  ["🛍️","Hogar"],["🐾","Mascotas"],["🔧","Servicios"],["⋯","Todas"]
+];
+
+function pintarCats(){
+  $("cats").innerHTML = CATS.map(c =>
+    `<div class="cat ${catActual === c[1] ? "on" : ""}" onclick="elegirCat('${c[1]}')"><i>${c[0]}</i>${c[1]}</div>`
+  ).join("");
+}
+
+function elegirCat(c){
+  catActual = (c === "Todas" || catActual === c) ? "" : c;
+  pintarCats();
+  pintar();
+}
+
+function modo(m){
+  modoActual = m;
+  ["comprar","vender","busco"].forEach(x => $("t-" + x).classList.toggle("on", x === m));
+  if(m === "vender"){
+    if(!usuario){ entrar(); return; }
+    $("formulario").hidden = false;
+    $("formulario").scrollIntoView({behavior:"smooth"});
+  } else {
+    $("formulario").hidden = true;
+  }
+  $("titulolista").textContent = m === "busco" ? "Busco y Ofrezco" : "Anuncios";
+  pintar();
+}
+
+function publicarAhora(){
+  if(!usuario){ entrar(); return; }
+  modo("vender");
+}
+
+function cuenta(){
+  if(!usuario) entrar();
+  else if(confirm("¿Cerrar sesión?")) salir();
+}
 
 db.auth.onAuthStateChange((evento, sesion) => {
   usuario = sesion ? sesion.user : null;
-  $("entrar").hidden = !!usuario;
-  $("formulario").hidden = !usuario;
+  $("cuenta").textContent = usuario ? "👤 Mi cuenta" : "Entrar";
   if(usuario){
     const nombre = usuario.user_metadata.full_name || usuario.email;
     $("saludo").textContent = "Hola, " + nombre;
     if(!$("vendedor").value) $("vendedor").value = nombre;
+  } else {
+    $("formulario").hidden = true;
   }
   setTimeout(cargar, 0);
 });
@@ -78,7 +160,7 @@ async function salir(){
 async function cargar(){
   const columnas = usuario ? "*" : "id,titulo,precio,categoria,vendedor,foto,creado";
   const {data, error} = await db.from("anuncios").select(columnas)
-    .order("creado", {ascending:false}).limit(30);
+    .order("creado", {ascending:false}).limit(60);
   if(error){ $("lista").textContent = "Error: " + error.message; return; }
   datos = data;
   pintar();
@@ -86,13 +168,19 @@ async function cargar(){
 
 function pintar(){
   const q = $("buscar").value.toLowerCase();
-  $("lista").innerHTML = datos.filter(a => (a.titulo || "").toLowerCase().includes(q)).map(a => {
+  const lista = datos.filter(a => {
+    if((a.titulo || "").toLowerCase().indexOf(q) < 0) return false;
+    if(catActual && a.categoria !== catActual) return false;
+    if(modoActual === "busco" && a.categoria !== "Busco" && a.categoria !== "Ofrezco") return false;
+    return true;
+  });
+  $("lista").innerHTML = lista.map(a => {
     let n = String(a.celular || "").replace(/\D/g, "");
     if(n.length === 9) n = "51" + n;
     const contacto = usuario
-      ? `<a class="wa" target="_blank" href="https://wa.me/${n}">Escribir por WhatsApp</a>
-         <button class="rep" onclick="reportar(${Number(a.id)})">Reportar anuncio</button>`
-      : `<button onclick="entrar()">Entra para ver el WhatsApp</button>`;
+      ? `<a class="wa" target="_blank" href="https://wa.me/${n}">Contactar por WhatsApp</a>
+         <button class="full rep" onclick="reportar(${Number(a.id)})">Reportar anuncio</button>`
+      : `<button class="full" onclick="entrar()">Entra para ver el WhatsApp</button>`;
     return `<div class="card">
       ${a.foto ? `<img src="${limpio(a.foto)}">` : ""}
       <h4>${limpio(a.titulo)}</h4>
@@ -100,7 +188,7 @@ function pintar(){
       <p>${limpio(a.categoria)} · ${limpio(a.vendedor)}</p>
       ${contacto}
     </div>`;
-  }).join("") || "Aún no hay anuncios.";
+  }).join("") || "Aún no hay anuncios aquí.";
 }
 
 async function reportar(id){
@@ -141,10 +229,14 @@ async function publicar(){
     const {error} = await db.from("anuncios").insert(a);
     if(error) throw error.message;
     $("titulo").value = $("precio").value = $("foto").value = "";
+    $("formulario").hidden = true;
+    modo("comprar");
     await cargar();
   }catch(e){ alert("No se publicó: " + e); }
   $("btn").disabled = false;
 }
+
+pintarCats();
 </script>
 </body>
 </html>
