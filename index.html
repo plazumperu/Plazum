@@ -921,3 +921,76 @@ body.oscuro #panelCuenta .op,body.oscuro #panelCiudad .ciu,body.oscuro #panelCue
 body.oscuro #panelCuenta .op.salir{background:#2a1214 !important;border-color:#5a2227 !important}
 body.oscuro #panelCiudad .ciu.on{background:#1d2b44 !important;border-color:#4da3ff !important}
 </style>
+<style>
+#panelCiudad .caja{width:300px;padding:0;border-radius:18px;overflow-y:auto}
+#panelCiudad .raya,#panelCiudad p,#panelCiudad #pcVolver{display:none}
+#panelCiudad h3{margin:0;padding:14px 14px 8px;font-size:18px}
+#panelCiudad .lista{display:block}
+.fila{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid #e6ebf3;cursor:pointer;font-weight:bold;font-size:15px;color:#111a33}
+.fila img{width:48px;height:34px;border-radius:9px;object-fit:cover;flex:none}
+.fila .nom{flex:1}
+.fila.on{background:#eaf3ff;color:#1d4fd8}
+.fila .flecha{color:#b8c2d6;font-size:20px;transition:transform .2s}
+.fila.abierta .flecha{transform:rotate(90deg)}
+.fila .ok{width:22px;height:22px;border-radius:50%;background:#2b6cf0;color:#fff;text-align:center;line-height:22px;font-size:13px}
+.subs{background:#f4f8ff;padding:4px 8px 8px 70px}
+.subs .rollo{max-height:150px;overflow-y:auto}
+.sub1{padding:7px 10px;font-size:13px;border-radius:8px;cursor:pointer;color:#33405f}
+.sub1.on{background:#dbe9ff;color:#1d4fd8;font-weight:bold}
+body.oscuro .fila{color:#eee !important;border-color:#2a2a2a !important}
+body.oscuro .fila.on{background:#1d2b44 !important;color:#7db8ff !important}
+body.oscuro .subs{background:#141414 !important}
+body.oscuro .sub1{color:#ccc !important}
+body.oscuro .sub1.on{background:#1d2b44 !important;color:#7db8ff !important}
+</style>
+
+<script>
+let ciudadAbierta = "";
+
+function pintarListaCiu(){
+  $("pcTitulo").textContent = "¿Dónde buscas?";
+  $("listaCiudades").innerHTML = ["Todo el Perú", ...CIUDADES].map(c => {
+    const tiene = !!DISTRITOS[c];
+    const on = c === ciudadActual;
+    const abierta = c === ciudadAbierta;
+    let h = `<div class="fila ${on ? "on" : ""} ${abierta ? "abierta" : ""}" onclick="tocarCiudad('${c}')">
+      <img src="${FOTO_BANNER[c]}" alt=""><span class="nom">${c}</span>
+      ${on ? '<span class="ok">✓</span>' : (tiene ? '<span class="flecha">›</span>' : "")}</div>`;
+    if(abierta && tiene){
+      h += `<div class="subs"><div class="rollo">
+        <div class="sub1 ${on && !distritoActual ? "on" : ""}" onclick="fijarZona('${c}','')">Toda ${c}</div>` +
+        DISTRITOS[c].map(d =>
+          `<div class="sub1 ${on && distritoActual === d ? "on" : ""}" onclick="fijarZona('${c}','${d}')">${d}</div>`
+        ).join("") + `</div></div>`;
+    }
+    return h;
+  }).join("");
+}
+
+function tocarCiudad(c){
+  if(DISTRITOS[c]){
+    ciudadAbierta = (ciudadAbierta === c) ? "" : c;
+    pintarListaCiu();
+  } else {
+    fijarZona(c, "");
+  }
+}
+
+function ponerListita(){
+  const r = document.querySelector("header .zona").getBoundingClientRect();
+  const caja = document.querySelector("#panelCiudad .caja");
+  caja.style.top = (r.bottom + 6) + "px";
+  caja.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 312)) + "px";
+  caja.style.maxHeight = (window.innerHeight - r.bottom - 20) + "px";
+  caja.scrollTop = 0;
+}
+
+verCiudades = function(){
+  ciudadAbierta = "";
+  pintarListaCiu();
+  $("panelCiudad").hidden = false;
+  ponerListita();
+};
+
+document.querySelector("header .zona").onclick = verCiudades;
+</script>
