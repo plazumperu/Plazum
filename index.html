@@ -12,6 +12,7 @@ button{background:#0a6cff;color:#fff;border:0}
 .card{background:#fff;padding:10px;margin:10px 0;border-radius:10px}
 .card img{width:100%;border-radius:8px}
 .wa{display:block;background:#25d366;color:#fff;text-align:center;padding:10px;border-radius:8px;text-decoration:none}
+.rep{background:#eee;color:#666;font-size:14px;padding:6px}
 </style>
 </head>
 <body>
@@ -89,7 +90,8 @@ function pintar(){
     let n = String(a.celular || "").replace(/\D/g, "");
     if(n.length === 9) n = "51" + n;
     const contacto = usuario
-      ? `<a class="wa" target="_blank" href="https://wa.me/${n}">Escribir por WhatsApp</a>`
+      ? `<a class="wa" target="_blank" href="https://wa.me/${n}">Escribir por WhatsApp</a>
+         <button class="rep" onclick="reportar(${Number(a.id)})">Reportar anuncio</button>`
       : `<button onclick="entrar()">Entra para ver el WhatsApp</button>`;
     return `<div class="card">
       ${a.foto ? `<img src="${limpio(a.foto)}">` : ""}
@@ -99,6 +101,17 @@ function pintar(){
       ${contacto}
     </div>`;
   }).join("") || "Aún no hay anuncios.";
+}
+
+async function reportar(id){
+  if(!usuario) return alert("Primero entra con Google");
+  const motivo = prompt("¿Por qué reportas este anuncio? (estafa, falso, ofensivo...)");
+  if(!motivo) return;
+  const {error} = await db.from("reportes").insert({
+    anuncio_id: id, usuario_id: usuario.id, motivo: motivo.slice(0, 300)
+  });
+  if(error) alert("No se pudo reportar: " + error.message);
+  else alert("Gracias, recibimos tu reporte.");
 }
 
 function achicar(archivo){
