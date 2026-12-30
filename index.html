@@ -6,7 +6,7 @@
 <title>Plazum</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial,sans-serif;margin:0 auto;max-width:900px;background:#f4f6f8;color:#222}
+body{font-family:Arial,sans-serif;margin:0 auto;max-width:900px;background:#f4f6f8;color:#222;padding-bottom:70px}
 header{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:6px;font-weight:bold;font-size:24px;color:#0a2a8a}
 .logo span{background:#0a6cff;color:#fff;border-radius:8px;padding:2px 10px}
@@ -52,6 +52,14 @@ button.full{background:#0a6cff;color:#fff;border:0}
 .item h4{margin:0 0 3px;font-size:15px}
 .tag{display:inline-block;background:#8a3ffc;color:#fff;font-size:11px;padding:2px 6px;border-radius:6px;margin-bottom:3px}
 .peq{color:#666;font-size:12px}
+.pasos{display:flex;gap:8px;background:#e3edff;border-radius:14px;padding:12px;margin-top:14px;flex-wrap:wrap}
+.paso{flex:1;min-width:130px;display:flex;gap:8px;align-items:center;font-size:13px}
+.paso b{display:block;font-size:14px}
+.num{background:#0a6cff;color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:bold;flex:none}
+#barra{position:fixed;bottom:0;left:0;right:0;max-width:900px;margin:0 auto;background:#fff;border-top:1px solid #ddd;display:flex;z-index:10}
+#barra div{flex:1;text-align:center;padding:8px 2px;font-size:11px;color:#666;cursor:pointer}
+#barra div i{display:block;font-style:normal;font-size:22px}
+#barra div.on{color:#0a6cff;font-weight:bold;border-top:3px solid #0a6cff}
 </style>
 </head>
 <body>
@@ -96,7 +104,7 @@ button.full{background:#0a6cff;color:#fff;border:0}
 
 <div class="dos">
 <div class="panel" id="sec-dest">
-<h3>⭐ Anuncios destacados</h3>
+<h3 id="tit-dest">⭐ Anuncios destacados</h3>
 <div class="grid" id="lista">Cargando...</div>
 </div>
 <div class="panel" id="sec-bo">
@@ -108,6 +116,20 @@ button.full{background:#0a6cff;color:#fff;border:0}
 <div id="listabo"></div>
 </div>
 </div>
+
+<div class="pasos">
+<div class="paso"><div class="num">1</div><div><b>Publica simple</b>En un minuto</div></div>
+<div class="paso"><div class="num">2</div><div><b>Encuentra rápido</b>Lo que necesitas</div></div>
+<div class="paso"><div class="num">3</div><div><b>Habla por WhatsApp</b>Sin complicaciones</div></div>
+</div>
+</div>
+
+<div id="barra">
+<div id="b-inicio" class="on" onclick="inicio()"><i>🏠</i>Inicio</div>
+<div id="b-cat" onclick="irCategorias()"><i>🔲</i>Categorías</div>
+<div id="b-fav" onclick="favoritos()"><i>🤍</i>Mis favoritos</div>
+<div id="b-mis" onclick="misAnuncios()"><i>💬</i>Mis anuncios</div>
+<div id="b-cuenta" onclick="cuenta()"><i>👤</i>Mi cuenta</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -122,11 +144,44 @@ let usuario = null;
 let catActual = "";
 let modoActual = "comprar";
 let boActual = "busco";
+let soloMios = false;
 
 const CATS = [
   ["🏠","Inmuebles"],["🚗","Vehículos"],["🚜","Maquinaria"],["📱","Tecnología"],
   ["🛍️","Hogar"],["🐾","Mascotas"],["🔧","Servicios"],["⋯","Todas"]
 ];
+
+function marcar(id){
+  ["b-inicio","b-cat","b-fav","b-mis","b-cuenta"].forEach(x => $(x).classList.toggle("on", x === id));
+}
+
+function inicio(){
+  soloMios = false;
+  catActual = "";
+  pintarCats();
+  modo("comprar");
+  marcar("b-inicio");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function irCategorias(){
+  marcar("b-cat");
+  $("cats").scrollIntoView({behavior:"smooth"});
+}
+
+function favoritos(){
+  alert("Mis favoritos llega pronto.");
+}
+
+function misAnuncios(){
+  if(!usuario){ entrar(); return; }
+  soloMios = true;
+  catActual = "";
+  pintarCats();
+  modo("comprar");
+  marcar("b-mis");
+  $("sec-dest").scrollIntoView({behavior:"smooth"});
+}
 
 function pintarCats(){
   $("cats").innerHTML = CATS.map(c =>
@@ -135,6 +190,7 @@ function pintarCats(){
 }
 
 function elegirCat(c){
+  soloMios = false;
   catActual = (c === "Todas" || catActual === c) ? "" : c;
   pintarCats();
   pintar();
@@ -180,6 +236,7 @@ db.auth.onAuthStateChange((evento, sesion) => {
     if(!$("vendedor").value) $("vendedor").value = nombre;
   } else {
     $("formulario").hidden = true;
+    soloMios = false;
   }
   setTimeout(cargar, 0);
 });
@@ -206,107 +263,4 @@ async function cargar(){
 }
 
 function hace(f){
-  const m = Math.floor((Date.now() - new Date(f)) / 60000);
-  if(isNaN(m)) return "";
-  if(m < 60) return "Hace " + Math.max(m, 1) + " min";
-  if(m < 1440) return "Hace " + Math.floor(m / 60) + " h";
-  return "Hace " + Math.floor(m / 1440) + " d";
-}
-const esNuevo = f => (Date.now() - new Date(f)) < 3 * 86400000;
-function numero(a){
-  let n = String(a.celular || "").replace(/\D/g, "");
-  if(n.length === 9) n = "51" + n;
-  return n;
-}
-
-function pintar(){
-  const q = $("buscar").value.toLowerCase();
-  const coincide = a => (a.titulo || "").toLowerCase().indexOf(q) >= 0;
-  const esBO = a => a.categoria === "Busco" || a.categoria === "Ofrezco";
-
-  const principales = datos.filter(a => coincide(a) && !esBO(a) && (!catActual || a.categoria === catActual)).slice(0, 12);
-  $("lista").innerHTML = principales.map(a => {
-    const contacto = usuario
-      ? `<a class="wa" target="_blank" href="https://wa.me/${numero(a)}">Contactar por WhatsApp</a>
-         <button class="full rep" onclick="reportar(${Number(a.id)})">Reportar</button>`
-      : `<button class="full" onclick="entrar()">Entra para ver el WhatsApp</button>`;
-    return `<div class="card">
-      ${esNuevo(a.creado) ? `<div class="etq">Nuevo</div>` : ""}
-      ${a.foto ? `<img src="${limpio(a.foto)}">` : `<div class="sin"></div>`}
-      <div class="info">
-        <h4>${limpio(a.titulo)}</h4>
-        <div class="precio">S/ ${limpio(a.precio)}</div>
-        <div class="peq">📍 Arequipa · ${limpio(a.categoria)}</div>
-        ${contacto}
-      </div>
-    </div>`;
-  }).join("") || "Aún no hay anuncios aquí.";
-
-  const cat = boActual === "busco" ? "Busco" : "Ofrezco";
-  const bo = datos.filter(a => coincide(a) && a.categoria === cat);
-  $("listabo").innerHTML = bo.map(a => {
-    const resp = usuario
-      ? `<a class="wa" target="_blank" href="https://wa.me/${numero(a)}">Responder por WhatsApp</a>`
-      : `<button class="full" onclick="entrar()">Entra para responder</button>`;
-    return `<div class="item">
-      ${a.foto ? `<img src="${limpio(a.foto)}">` : `<div class="sin"></div>`}
-      <div class="info">
-        <span class="tag">${cat}</span>
-        <h4>${limpio(a.titulo)}</h4>
-        <div><b>${boActual === "busco" ? "Presupuesto: " : "Precio: "}S/ ${limpio(a.precio)}</b></div>
-        <div class="peq">📍 Arequipa · ${limpio(a.vendedor)} · ${hace(a.creado)}</div>
-        ${resp}
-      </div>
-    </div>`;
-  }).join("") || "Aún no hay publicaciones aquí.";
-}
-
-async function reportar(id){
-  if(!usuario) return alert("Primero entra con Google");
-  const motivo = prompt("¿Por qué reportas este anuncio? (estafa, falso, ofensivo...)");
-  if(!motivo) return;
-  const {error} = await db.from("reportes").insert({
-    anuncio_id: id, usuario_id: usuario.id, motivo: motivo.slice(0, 300)
-  });
-  if(error) alert("No se pudo reportar: " + error.message);
-  else alert("Gracias, recibimos tu reporte.");
-}
-
-function achicar(archivo){
-  return new Promise((ok, mal) => {
-    if(!archivo) return ok("");
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement("canvas");
-      const e = Math.min(1, 600 / img.width);
-      c.width = img.width * e; c.height = img.height * e;
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      ok(c.toDataURL("image/jpeg", 0.6));
-    };
-    img.onerror = mal;
-    img.src = URL.createObjectURL(archivo);
-  });
-}
-
-async function publicar(){
-  if(!usuario) return alert("Primero entra con Google");
-  const a = {usuario_id: usuario.id};
-  ["vendedor","celular","titulo","precio","categoria"].forEach(k => a[k] = $(k).value.trim());
-  if(!a.vendedor || !a.celular || !a.titulo || !a.precio) return alert("Completa todos los datos");
-  $("btn").disabled = true;
-  try{
-    a.foto = await achicar($("foto").files[0]);
-    const {error} = await db.from("anuncios").insert(a);
-    if(error) throw error.message;
-    $("titulo").value = $("precio").value = $("foto").value = "";
-    $("formulario").hidden = true;
-    modo("comprar");
-    await cargar();
-  }catch(e){ alert("No se publicó: " + e); }
-  $("btn").disabled = false;
-}
-
-pintarCats();
-</script>
-</body>
-</html>
+  const m = Math.floor
