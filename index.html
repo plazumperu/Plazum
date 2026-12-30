@@ -28,11 +28,30 @@ header{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff
 .cuerpo{padding:12px}
 input,select,button.full{width:100%;padding:10px;margin:5px 0;font-size:16px;border:1px solid #ccc;border-radius:8px}
 button.full{background:#0a6cff;color:#fff;border:0}
-.card{background:#fff;padding:10px;margin:10px 0;border-radius:10px}
-.card img{width:100%;border-radius:8px}
-.wa{display:block;background:#25d366;color:#fff;text-align:center;padding:10px;border-radius:8px;text-decoration:none;margin:5px 0}
-.rep{background:#eee !important;color:#666 !important;font-size:14px !important;padding:6px !important}
 #formulario{background:#fff;padding:12px;border-radius:12px;margin-bottom:12px}
+.dos{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:700px){.dos{grid-template-columns:1fr 1fr}}
+.panel{background:#fff;border-radius:14px;padding:12px}
+.panel h3{margin:0 0 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px #0001;position:relative}
+.card img{width:100%;height:110px;object-fit:cover;background:#e9edf2;display:block}
+.card .sin{height:110px;background:#e9edf2}
+.card .info{padding:8px}
+.card h4{margin:0 0 4px;font-size:15px}
+.precio{color:#0a6cff;font-weight:bold;font-size:18px}
+.etq{position:absolute;top:8px;left:8px;background:#0a6cff;color:#fff;font-size:12px;font-weight:bold;padding:3px 8px;border-radius:8px}
+.wa{display:block;background:#25d366;color:#fff;text-align:center;padding:9px;border-radius:8px;text-decoration:none;margin:6px 0;font-size:14px}
+.rep{background:#eee !important;color:#666 !important;font-size:13px !important;padding:5px !important}
+.subtabs{display:flex;gap:6px;margin-bottom:8px}
+.sub{flex:1;text-align:center;padding:9px;border-radius:8px;background:#eef1f5;cursor:pointer;font-size:14px;font-weight:bold}
+.sub.on{background:#0a6cff;color:#fff}
+.item{display:flex;gap:10px;border:1px solid #e3e7ec;border-radius:10px;padding:8px;margin:8px 0}
+.item img,.item .sin{width:80px;height:80px;border-radius:8px;object-fit:cover;background:#e9edf2;flex:none}
+.item .info{flex:1;font-size:13px}
+.item h4{margin:0 0 3px;font-size:15px}
+.tag{display:inline-block;background:#8a3ffc;color:#fff;font-size:11px;padding:2px 6px;border-radius:6px;margin-bottom:3px}
+.peq{color:#666;font-size:12px}
 </style>
 </head>
 <body>
@@ -75,8 +94,20 @@ button.full{background:#0a6cff;color:#fff;border:0}
 <button class="full" id="btn" onclick="publicar()">Publicar</button>
 </div>
 
-<h3 id="titulolista">Anuncios</h3>
-<div id="lista">Cargando...</div>
+<div class="dos">
+<div class="panel" id="sec-dest">
+<h3>⭐ Anuncios destacados</h3>
+<div class="grid" id="lista">Cargando...</div>
+</div>
+<div class="panel" id="sec-bo">
+<h3>🔍 Busco y Ofrezco</h3>
+<div class="subtabs">
+<div class="sub on" id="s-busco" onclick="boTab('busco')">📣 Estoy buscando</div>
+<div class="sub" id="s-ofrezco" onclick="boTab('ofrezco')">🤝 Ofrezco algo</div>
+</div>
+<div id="listabo"></div>
+</div>
+</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -90,6 +121,7 @@ let datos = [];
 let usuario = null;
 let catActual = "";
 let modoActual = "comprar";
+let boActual = "busco";
 
 const CATS = [
   ["🏠","Inmuebles"],["🚗","Vehículos"],["🚜","Maquinaria"],["📱","Tecnología"],
@@ -118,7 +150,14 @@ function modo(m){
   } else {
     $("formulario").hidden = true;
   }
-  $("titulolista").textContent = m === "busco" ? "Busco y Ofrezco" : "Anuncios";
+  $("sec-dest").hidden = (m === "busco");
+  pintar();
+}
+
+function boTab(x){
+  boActual = x;
+  $("s-busco").classList.toggle("on", x === "busco");
+  $("s-ofrezco").classList.toggle("on", x === "ofrezco");
   pintar();
 }
 
@@ -160,35 +199,66 @@ async function salir(){
 async function cargar(){
   const columnas = usuario ? "*" : "id,titulo,precio,categoria,vendedor,foto,creado";
   const {data, error} = await db.from("anuncios").select(columnas)
-    .order("creado", {ascending:false}).limit(60);
+    .order("creado", {ascending:false}).limit(80);
   if(error){ $("lista").textContent = "Error: " + error.message; return; }
   datos = data;
   pintar();
 }
 
+function hace(f){
+  const m = Math.floor((Date.now() - new Date(f)) / 60000);
+  if(isNaN(m)) return "";
+  if(m < 60) return "Hace " + Math.max(m, 1) + " min";
+  if(m < 1440) return "Hace " + Math.floor(m / 60) + " h";
+  return "Hace " + Math.floor(m / 1440) + " d";
+}
+const esNuevo = f => (Date.now() - new Date(f)) < 3 * 86400000;
+function numero(a){
+  let n = String(a.celular || "").replace(/\D/g, "");
+  if(n.length === 9) n = "51" + n;
+  return n;
+}
+
 function pintar(){
   const q = $("buscar").value.toLowerCase();
-  const lista = datos.filter(a => {
-    if((a.titulo || "").toLowerCase().indexOf(q) < 0) return false;
-    if(catActual && a.categoria !== catActual) return false;
-    if(modoActual === "busco" && a.categoria !== "Busco" && a.categoria !== "Ofrezco") return false;
-    return true;
-  });
-  $("lista").innerHTML = lista.map(a => {
-    let n = String(a.celular || "").replace(/\D/g, "");
-    if(n.length === 9) n = "51" + n;
+  const coincide = a => (a.titulo || "").toLowerCase().indexOf(q) >= 0;
+  const esBO = a => a.categoria === "Busco" || a.categoria === "Ofrezco";
+
+  const principales = datos.filter(a => coincide(a) && !esBO(a) && (!catActual || a.categoria === catActual)).slice(0, 12);
+  $("lista").innerHTML = principales.map(a => {
     const contacto = usuario
-      ? `<a class="wa" target="_blank" href="https://wa.me/${n}">Contactar por WhatsApp</a>
-         <button class="full rep" onclick="reportar(${Number(a.id)})">Reportar anuncio</button>`
+      ? `<a class="wa" target="_blank" href="https://wa.me/${numero(a)}">Contactar por WhatsApp</a>
+         <button class="full rep" onclick="reportar(${Number(a.id)})">Reportar</button>`
       : `<button class="full" onclick="entrar()">Entra para ver el WhatsApp</button>`;
     return `<div class="card">
-      ${a.foto ? `<img src="${limpio(a.foto)}">` : ""}
-      <h4>${limpio(a.titulo)}</h4>
-      <b>S/ ${limpio(a.precio)}</b>
-      <p>${limpio(a.categoria)} · ${limpio(a.vendedor)}</p>
-      ${contacto}
+      ${esNuevo(a.creado) ? `<div class="etq">Nuevo</div>` : ""}
+      ${a.foto ? `<img src="${limpio(a.foto)}">` : `<div class="sin"></div>`}
+      <div class="info">
+        <h4>${limpio(a.titulo)}</h4>
+        <div class="precio">S/ ${limpio(a.precio)}</div>
+        <div class="peq">📍 Arequipa · ${limpio(a.categoria)}</div>
+        ${contacto}
+      </div>
     </div>`;
   }).join("") || "Aún no hay anuncios aquí.";
+
+  const cat = boActual === "busco" ? "Busco" : "Ofrezco";
+  const bo = datos.filter(a => coincide(a) && a.categoria === cat);
+  $("listabo").innerHTML = bo.map(a => {
+    const resp = usuario
+      ? `<a class="wa" target="_blank" href="https://wa.me/${numero(a)}">Responder por WhatsApp</a>`
+      : `<button class="full" onclick="entrar()">Entra para responder</button>`;
+    return `<div class="item">
+      ${a.foto ? `<img src="${limpio(a.foto)}">` : `<div class="sin"></div>`}
+      <div class="info">
+        <span class="tag">${cat}</span>
+        <h4>${limpio(a.titulo)}</h4>
+        <div><b>${boActual === "busco" ? "Presupuesto: " : "Precio: "}S/ ${limpio(a.precio)}</b></div>
+        <div class="peq">📍 Arequipa · ${limpio(a.vendedor)} · ${hace(a.creado)}</div>
+        ${resp}
+      </div>
+    </div>`;
+  }).join("") || "Aún no hay publicaciones aquí.";
 }
 
 async function reportar(id){
