@@ -790,3 +790,32 @@ publicar = async function(){
   $("btn").disabled = false;
 };
 </script>
+<style>
+#panelCiudad{background:transparent;display:block}
+#panelCiudad .caja{position:fixed;width:250px;max-width:92vw;max-height:55vh;border-radius:18px;padding:10px;background:#fff;border:1px solid #cfe0ff;box-shadow:0 10px 30px #0a1a5c44}
+#panelCiudad .raya,#panelCiudad p{display:none}
+#panelCiudad h3{font-size:15px;margin:0 0 8px;color:#0a1a5c}
+#panelCiudad .lista{grid-template-columns:1fr;gap:6px}
+#panelCiudad .ciu{padding:8px 10px;border-radius:12px;font-size:14px;gap:8px;box-shadow:none}
+#panelCiudad .ciu span{width:26px;height:26px;border-radius:8px;font-size:13px}
+#panelCiudad .ciu.ancho{grid-column:auto}
+#panelCiudad .volver{padding:0 0 6px;font-size:13px}
+</style>
+
+<script>
+function ponerListita(){
+  const r = document.querySelector("header .zona").getBoundingClientRect();
+  const caja = document.querySelector("#panelCiudad .caja");
+  caja.style.top = (r.bottom + 6) + "px";
+  caja.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 262)) + "px";
+  caja.scrollTop = 0;
+}
+
+const verCiudadesO = verCiudades;
+verCiudades = function(){ verCiudadesO(); ponerListita(); };
+
+const verDistritosO = verDistritos;
+verDistritos = function(c){ verDistritosO(c); ponerListita(); };
+
+document.querySelector("header .zona").onclick = verCiudades;
+</script>
