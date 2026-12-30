@@ -819,3 +819,32 @@ verDistritos = function(c){ verDistritosO(c); ponerListita(); };
 
 document.querySelector("header .zona").onclick = verCiudades;
 </script>
+<style>
+.hero{min-height:230px;transition:background .3s}
+.hero h2,.hero p{text-shadow:0 1px 8px #fffc}
+</style>
+
+<script>
+const FOTO_BANNER = {
+  "Arequipa":"banner-arequipa.webp","Lima":"banner-lima.webp","Cusco":"banner-cusco.webp",
+  "Puno":"banner-puno.webp","Tacna":"banner-tacna.webp","Moquegua":"banner-moquegua.webp",
+  "Juliaca":"banner-juliaca.webp","Ica":"banner-ica.webp","Trujillo":"banner-trujillo.webp",
+  "Piura":"banner-piura.webp","Todo el Perú":"banner-todo-el-peru.webp"
+};
+
+function actualizarBanner(){
+  const lugar = ciudadActual === "Todo el Perú" ? "todo el Perú" : ciudadActual;
+  document.querySelector(".hero h2").innerHTML =
+    'Compra y vende<br>en ' + limpio(lugar) + '<br><b>sin redes complicadas</b>';
+  const foto = FOTO_BANNER[ciudadActual] || FOTO_BANNER["Todo el Perú"];
+  document.querySelector(".hero").style.background =
+    'linear-gradient(90deg,#f4f9ffee 0%,#f4f9ffaa 40%,#f4f9ff00 75%),' +
+    'url("' + foto + '") center right/cover no-repeat,' +
+    'linear-gradient(135deg,#f4f9ff,#8fc2ff 60%,#3d8bff)';
+}
+
+const fijarZonaO = fijarZona;
+fijarZona = function(c, d){ fijarZonaO(c, d); actualizarBanner(); };
+
+actualizarBanner();
+</script>
