@@ -628,3 +628,41 @@ cuenta = async function(){
   $("nMis").textContent = count || 0;
 };
 </script>
+<style>
+header{gap:10px;padding:12px;background:linear-gradient(#fff,#f1f7ff);box-shadow:0 4px 16px #2a5bb526}
+header .marca{display:flex;align-items:center;gap:8px;flex:none}
+header .bolsa{width:46px;height:46px;border-radius:14px;background:linear-gradient(#3d9bff,#0041d6);box-shadow:0 5px 12px #0057ff66,inset 0 2px 2px #fff6;display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;font-weight:800}
+header .marca b{display:block;font-size:28px;line-height:1;color:#0a1a5c}
+header .marca small{display:block;font-size:11px;font-weight:bold;color:#0a2a8a;margin-top:3px}
+header .zona{flex:none;padding:10px 14px;border-radius:22px;border:2px solid #cfe0ff;background:linear-gradient(#fff,#eef4ff);color:#0a2a8a;font-weight:bold;font-size:14px;box-shadow:0 3px 8px #2a5bb52e}
+header .busca{flex:1 1 100%;order:5;display:flex;align-items:center;background:#fff;border:2px solid #9cc2ff;border-radius:26px;padding:3px 3px 3px 14px;box-shadow:0 4px 12px #2b8cff33}
+header .busca input{flex:1;min-width:0;border:0;margin:0;padding:8px 4px;font-size:16px;background:none;outline:none;width:auto}
+header .busca button{flex:none;width:42px;height:42px;border:0;border-radius:50%;background:linear-gradient(#3d9bff,#0041d6);color:#fff;font-size:18px;box-shadow:0 3px 8px #0057ff66}
+header .icono{flex:none;position:relative;width:42px;height:42px;border-radius:50%;border:2px solid #cfe0ff;background:linear-gradient(#fff,#eef4ff);font-size:19px;padding:0;cursor:pointer;box-shadow:0 3px 8px #2a5bb52e}
+header .icono .punto{position:absolute;top:4px;right:6px;width:10px;height:10px;border-radius:50%;background:#ff3b4e;border:2px solid #fff}
+header #cuenta{flex:none;padding:10px 14px;border-radius:22px;font-weight:bold}
+header .publicar{flex:none;padding:11px 18px;border-radius:24px;font-weight:800;font-size:15px;background:linear-gradient(#2b8cff,#0041d6);box-shadow:0 5px 12px #0057ff55,inset 0 2px 2px #fff6}
+header .publicar span{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%;background:#ffc400;color:#0a1a5c;text-align:center;margin-right:6px}
+</style>
+
+<script>
+(function(){
+  const h = document.querySelector("header");
+  h.innerHTML = `
+  <div class="marca">
+    <div class="bolsa">P</div>
+    <div><b>Plazun</b><small>Compra · Vende · Encuentra</small></div>
+  </div>
+  <button class="zona" onclick="alert('Pronto podrás elegir tu distrito.')">📍 Arequipa · Distritos ▾</button>
+  <div class="busca">
+    <input id="buscar" placeholder="Buscar productos, servicios..." oninput="pintar()">
+    <button onclick="pintar()">🔍</button>
+  </div>
+  <button class="icono" onclick="alert('Aún no tienes notificaciones.')">🔔<i class="punto"></i></button>
+  <button class="icono" onclick="favoritos()">🤍</button>
+  <button class="icono" onclick="alert('Ayuda llega pronto.')">?</button>
+  <button class="btn claro" id="cuenta" onclick="cuenta()">Entrar</button>
+  <button class="btn publicar" onclick="publicarAhora()"><span>+</span>Publicar ahora</button>`;
+  $("cuenta").textContent = usuario ? "👤 Mi cuenta" : "Entrar";
+})();
+</script>
