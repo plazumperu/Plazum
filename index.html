@@ -577,3 +577,54 @@ cuenta = function(){
   $("panelCuenta").hidden = false;
 };
 </script>
+<style>
+#panelCuenta .caja{position:relative;background:linear-gradient(#eef4ff,#fff 35%);border-radius:30px 30px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
+#panelCuenta .raya{width:55px;height:5px;border-radius:9px;background:#c5cede;margin:0 auto 16px}
+#panelCuenta .caja .perfil{gap:16px;margin-bottom:18px}
+#panelCuenta .caja .perfil img,#panelCuenta .caja .perfil .ini{width:86px;height:86px;border:4px solid #fff;box-shadow:0 0 0 4px #9cc2ff,0 6px 18px #2b8cff66}
+#panelCuenta .caja .perfil b{font-size:24px;color:#0a1a5c}
+#panelCuenta .palomita{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;background:#1d9bf0;color:#fff;font-size:13px;text-align:center;font-style:normal;margin-left:6px;vertical-align:3px}
+#panelCuenta .caja .perfil .verif{display:inline-block;margin-top:6px;padding:5px 12px;border-radius:10px;background:#e4efff;color:#005bff;font-size:13px}
+#panelCuenta .caja .op{display:flex;align-items:center;gap:14px;text-align:left;padding:12px;margin:10px 0;border-radius:20px;background:#fff;border:1px solid #e6eeff;box-shadow:0 5px 14px #2a5bb51f}
+#panelCuenta .ic{width:52px;height:52px;border-radius:15px;display:flex;align-items:center;justify-content:center;flex:none;font-size:24px}
+#panelCuenta .azul{background:linear-gradient(#3d9bff,#0050dd)}
+#panelCuenta .rosa{background:linear-gradient(#ffc1d6,#ff7fa8);color:#fff}
+#panelCuenta .rojo{background:linear-gradient(#ff8a8a,#f04b55);color:#fff}
+#panelCuenta .tx{flex:1;font-size:17px}
+#panelCuenta .tx small{display:block;font-size:13px;font-weight:normal;color:#667;margin-top:3px}
+#panelCuenta .cant{padding:6px 12px;border-radius:10px;background:#e4efff;color:#005bff;font-size:15px}
+#panelCuenta .cant.r{background:#ffe8ee;color:#e8305f}
+#panelCuenta .caja .op.salir{background:#fff0f0;border-color:#ffd6d6;color:#c62828}
+#panelCuenta .op.salir small{color:#c62828}
+#panelCuenta .caja .cancelar{background:#eef1f7;color:#556;box-shadow:none;margin-top:12px}
+#panelCuenta .pie{text-align:center;margin-top:12px;font-size:13px;color:#778}
+#panelCuenta .pie b{color:#0a1a5c}
+</style>
+
+<script>
+document.querySelector("#panelCuenta .caja").innerHTML = `
+<div class="raya"></div>
+<div class="perfil"><div id="pcFoto"></div><div>
+  <b><span id="pcNombre" style="font-size:inherit;color:inherit"></span><i class="palomita">✓</i></b>
+  <span id="pcCorreo"></span><br><span class="verif">✉️ Cuenta verificada</span>
+</div></div>
+<button class="op" onclick="$('panelCuenta').hidden=true;misAnuncios()">
+  <span class="ic azul">📣</span><span class="tx">Mis anuncios<small>Gestiona tus publicaciones</small></span><span class="cant" id="nMis">0</span>›</button>
+<button class="op" onclick="$('panelCuenta').hidden=true;favoritos()">
+  <span class="ic rosa">♥️</span><span class="tx">Mis favoritos<small>Tus anuncios guardados</small></span><span class="cant r" id="nFav">0</span>›</button>
+<button class="op salir" onclick="$('panelCuenta').hidden=true;salir()">
+  <span class="ic rojo">↪</span><span class="tx">Cerrar sesión<small>Salir de tu cuenta en este dispositivo</small></span>›</button>
+<button class="cancelar" onclick="$('panelCuenta').hidden=true">Cancelar</button>
+<div class="pie"><b>Plazum</b> • Arequipa</div>`;
+
+const cuentaBase = cuenta;
+cuenta = async function(){
+  cuentaBase();
+  if(!usuario) return;
+  $("nFav").textContent = favs.size;
+  const {count} = await db.from("anuncios")
+    .select("id", {count:"exact", head:true})
+    .eq("usuario_id", usuario.id);
+  $("nMis").textContent = count || 0;
+};
+</script>
