@@ -263,4 +263,113 @@ async function cargar(){
 }
 
 function hace(f){
-  const m = Math.floor
+  const m = Math.floor((Date.now() - new Date(f)) / 60000);
+  if(isNaN(m)) return "";
+  if(m < 60) return "Hace " + Math.max(m, 1) + " min";
+  if(m < 1440) return "Hace " + Math.floor(m / 60) + " h";
+  return "Hace " + Math.floor(m / 1440) + " d";
+}
+const esNuevo = f => (Date.now() - new Date(f)) < 3 * 86400000;
+function numero(a){
+  let n = String(a.celular || "").replace(/\D/g, "");
+  if(n.length === 9) n = "51" + n;
+  return n;
+}
+
+function pintar(){
+  const q = $("buscar").value.toLowerCase();
+  const coincide = a => (a.titulo || "").toLowerCase().indexOf(q) >= 0;
+  const esBO = a => a.categoria === "Busco" || a.categoria === "Ofrezco";
+
+  $("tit-dest").textContent = soloMios ? "💬 Mis anuncios" : "⭐ Anuncios destacados";
+  const principales = datos.filter(a => {
+    if(!coincide(a)) return false;
+    if(soloMios) return usuario && a.usuario_id === usuario.id;
+    return !esBO(a) && (!catActual || a.categoria === catActual);
+  }).slice(0, 12);
+
+  $("lista").innerHTML = principales.map(a => {
+    const contacto = usuario
+      ? `<a class="wa" target="_blank" href="https://wa.me/${numero(a)}">Contactar por WhatsApp</a>
+         <button class="full rep" onclick="reportar(${Number(a.id)})">Reportar</button>`
+      : `<button class="full" onclick="entrar()">Entra para ver el WhatsApp</button>`;
+    return `<div class="card">
+      ${esNuevo(a.creado) ? `<div class="etq">Nuevo</div>` : ""}
+      ${a.foto ? `<img src="${limpio(a.foto)}">` : `<div class="sin"></div>`}
+      <div class="info">
+        <h4>${limpio(a.titulo)}</h4>
+        <div class="precio">S/ ${limpio(a.precio)}</div>
+        <div class="peq">📍 Arequipa · ${limpio(a.categoria)}</div>
+        ${contacto}
+      </div>
+    </div>`;
+  }).join("") || (soloMios ? "Todavía no has publicado anuncios." : "Aún no hay anuncios aquí.");
+
+  const cat = boActual === "busco" ? "Busco" : "Ofrezco";
+  const bo = datos.filter(a => coincide(a) && a.categoria === cat);
+  $("listabo").innerHTML = bo.map(a => {
+    const resp = usuario
+      ? `<a class="wa" target="_blank" href="https://wa.me/${numero(a)}">Responder por WhatsApp</a>`
+      : `<button class="full" onclick="entrar()">Entra para responder</button>`;
+    return `<div class="item">
+      ${a.foto ? `<img src="${limpio(a.foto)}">` : `<div class="sin"></div>`}
+      <div class="info">
+        <span class="tag">${cat}</span>
+        <h4>${limpio(a.titulo)}</h4>
+        <div><b>${boActual === "busco" ? "Presupuesto: " : "Precio: "}S/ ${limpio(a.precio)}</b></div>
+        <div class="peq">📍 Arequipa · ${limpio(a.vendedor)} · ${hace(a.creado)}</div>
+        ${resp}
+      </div>
+    </div>`;
+  }).join("") || "Aún no hay publicaciones aquí.";
+}
+
+async function reportar(id){
+  if(!usuario) return alert("Primero entra con Google");
+  const motivo = prompt("¿Por qué reportas este anuncio? (estafa, falso, ofensivo...)");
+  if(!motivo) return;
+  const {error} = await db.from("reportes").insert({
+    anuncio_id: id, usuario_id: usuario.id, motivo: motivo.slice(0, 300)
+  });
+  if(error) alert("No se pudo reportar: " + error.message);
+  else alert("Gracias, recibimos tu reporte.");
+}
+
+function achicar(archivo){
+  return new Promise((ok, mal) => {
+    if(!archivo) return ok("");
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      const e = Math.min(1, 600 / img.width);
+      c.width = img.width * e; c.height = img.height * e;
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      ok(c.toDataURL("image/jpeg", 0.6));
+    };
+    img.onerror = mal;
+    img.src = URL.createObjectURL(archivo);
+  });
+}
+
+async function publicar(){
+  if(!usuario) return alert("Primero entra con Google");
+  const a = {usuario_id: usuario.id};
+  ["vendedor","celular","titulo","precio","categoria"].forEach(k => a[k] = $(k).value.trim());
+  if(!a.vendedor || !a.celular || !a.titulo || !a.precio) return alert("Completa todos los datos");
+  $("btn").disabled = true;
+  try{
+    a.foto = await achicar($("foto").files[0]);
+    const {error} = await db.from("anuncios").insert(a);
+    if(error) throw error.message;
+    $("titulo").value = $("precio").value = $("foto").value = "";
+    $("formulario").hidden = true;
+    modo("comprar");
+    await cargar();
+  }catch(e){ alert("No se publicó: " + e); }
+  $("btn").disabled = false;
+}
+
+pintarCats();
+</script>
+</body>
+</html>
