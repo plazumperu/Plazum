@@ -666,3 +666,127 @@ header .publicar span{display:inline-block;width:22px;height:22px;line-height:22
   $("cuenta").textContent = usuario ? "👤 Mi cuenta" : "Entrar";
 })();
 </script>
+<style>
+#panelCiudad{position:fixed;inset:0;background:#0a1a5c66;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+#panelCiudad[hidden]{display:none}
+#panelCiudad .caja{background:linear-gradient(#eef4ff,#fff 30%);width:100%;max-width:900px;border-radius:30px 30px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;box-shadow:0 -8px 30px #0a1a5c44}
+#panelCiudad .raya{width:55px;height:5px;border-radius:9px;background:#c5cede;margin:0 auto 14px}
+#panelCiudad h3{margin:0 0 4px;font-size:22px;color:#0a1a5c}
+#panelCiudad p{margin:0 0 14px;color:#667;font-size:14px}
+#panelCiudad .lista{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#panelCiudad .ciu{display:flex;align-items:center;gap:10px;padding:12px;border-radius:18px;background:#fff;border:2px solid #e6eeff;box-shadow:0 4px 12px #2a5bb51f;font-size:15px;font-weight:bold;color:#0a2a8a;cursor:pointer}
+#panelCiudad .ciu span{width:38px;height:38px;border-radius:12px;background:linear-gradient(#3d9bff,#0050dd);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+#panelCiudad .ciu.on{border-color:#2b8cff;background:#e8f1ff}
+#panelCiudad .ciu.ancho{grid-column:1/-1}
+#panelCiudad .volver{background:none;border:0;color:#005bff;font-weight:bold;font-size:15px;padding:0 0 10px;cursor:pointer}
+</style>
+
+<div id="panelCiudad" hidden onclick="if(event.target===this)this.hidden=true">
+  <div class="caja">
+    <div class="raya"></div>
+    <div id="pcVolver"></div>
+    <h3 id="pcTitulo"></h3>
+    <p id="pcSub"></p>
+    <div class="lista" id="listaCiudades"></div>
+  </div>
+</div>
+
+<script>
+const DISTRITOS = {
+  "Arequipa":["Arequipa (Cercado)","Alto Selva Alegre","Cayma","Cerro Colorado","Characato","Chiguata","Jacobo Hunter","José Luis Bustamante y Rivero","La Joya","Mariano Melgar","Miraflores","Mollebaya","Paucarpata","Pocsi","Polobaya","Quequeña","Sabandía","Sachaca","San Juan de Siguas","San Juan de Tarucani","Santa Isabel de Siguas","Santa Rita de Siguas","Socabaya","Tiabaya","Uchumayo","Vítor","Yanahuara","Yarabamba","Yura"],
+  "Lima":["Lima (Cercado)","Ate","Barranco","Breña","Chorrillos","Comas","Jesús María","La Molina","La Victoria","Lince","Los Olivos","Magdalena","Miraflores","Pueblo Libre","Rímac","San Borja","San Isidro","San Juan de Lurigancho","San Miguel","Santiago de Surco","Surquillo","Villa El Salvador"],
+  "Cusco":["Cusco (Cercado)","Ccorca","Poroy","San Jerónimo","San Sebastián","Santiago","Saylla","Wanchaq"],
+  "Puno":["Puno (Cercado)","Acora","Amantani","Atuncolla","Capachica","Chucuito","Coata","Huata","Mañazo","Paucarcolla","Pichacani","Platería","San Antonio","Tiquillaca","Vilque"]
+};
+const CIUDADES = ["Arequipa","Puno","Cusco","Tacna","Moquegua","Lima","Juliaca","Ica","Trujillo","Piura"];
+let ciudadActual = localStorage.getItem("plazun_ciudad") || "Arequipa";
+let distritoActual = localStorage.getItem("plazun_distrito") || "";
+
+function textoZona(){
+  const z = document.querySelector("header .zona");
+  if(z) z.textContent = "📍 " + ciudadActual + (distritoActual ? " · " + distritoActual : " · Distritos") + " ▾";
+}
+
+function verCiudades(){
+  $("pcVolver").innerHTML = "";
+  $("pcTitulo").textContent = "¿Dónde buscas?";
+  $("pcSub").textContent = "Elige tu ciudad y te mostramos lo de ahí.";
+  $("listaCiudades").innerHTML =
+    ["Todo el Perú", ...CIUDADES].map(c =>
+      `<div class="ciu ${c === "Todo el Perú" ? "ancho" : ""} ${c === ciudadActual ? "on" : ""}" onclick="elegirCiudad('${c}')">
+        <span>${c === "Todo el Perú" ? "🇵🇪" : "📍"}</span>${c}</div>`
+    ).join("");
+  $("panelCiudad").hidden = false;
+}
+
+function elegirCiudad(c){
+  if(DISTRITOS[c]){ verDistritos(c); return; }
+  fijarZona(c, "");
+}
+
+function verDistritos(c){
+  $("pcVolver").innerHTML = `<button class="volver" onclick="verCiudades()">‹ Cambiar ciudad</button>`;
+  $("pcTitulo").textContent = c;
+  $("pcSub").textContent = "Elige tu distrito o mira toda la ciudad.";
+  $("listaCiudades").innerHTML =
+    `<div class="ciu ancho ${ciudadActual === c && !distritoActual ? "on" : ""}" onclick="fijarZona('${c}','')"><span>🏙️</span>Toda ${c}</div>` +
+    DISTRITOS[c].map(d =>
+      `<div class="ciu ${ciudadActual === c && distritoActual === d ? "on" : ""}" onclick="fijarZona('${c}','${d}')"><span>📍</span>${d}</div>`
+    ).join("");
+}
+
+function fijarZona(c, d){
+  ciudadActual = c;
+  distritoActual = d;
+  localStorage.setItem("plazun_ciudad", c);
+  localStorage.setItem("plazun_distrito", d);
+  $("panelCiudad").hidden = true;
+  textoZona();
+  pintar();
+}
+
+document.querySelector("header .zona").onclick = verCiudades;
+textoZona();
+
+cargar = async function(){
+  const columnas = usuario ? "*" : "id,titulo,precio,categoria,vendedor,foto,creado,ciudad,distrito";
+  const {data, error} = await db.from("anuncios").select(columnas)
+    .order("creado", {ascending:false}).limit(80);
+  if(error){ $("lista").textContent = "Error: " + error.message; return; }
+  datos = data;
+  await cargarFavs();
+};
+
+const pintarZona = pintar;
+pintar = function(){
+  const todos = datos;
+  datos = todos.filter(a =>
+    (ciudadActual === "Todo el Perú" || (a.ciudad || "Arequipa") === ciudadActual) &&
+    (!distritoActual || a.distrito === distritoActual)
+  );
+  pintarZona();
+  datos = todos;
+};
+
+publicar = async function(){
+  if(!usuario) return alert("Primero entra con Google");
+  const a = {
+    usuario_id: usuario.id,
+    ciudad: ciudadActual === "Todo el Perú" ? "Arequipa" : ciudadActual,
+    distrito: distritoActual || null
+  };
+  ["vendedor","celular","titulo","precio","categoria"].forEach(k => a[k] = $(k).value.trim());
+  if(!a.vendedor || !a.celular || !a.titulo || !a.precio) return alert("Completa todos los datos");
+  $("btn").disabled = true;
+  try{
+    a.foto = await achicar($("foto").files[0]);
+    const {error} = await db.from("anuncios").insert(a);
+    if(error) throw error.message;
+    $("titulo").value = $("precio").value = $("foto").value = "";
+    $("formulario").hidden = true;
+    modo("comprar");
+    await cargar();
+  }catch(e){ alert("No se publicó: " + e); }
+  $("btn").disabled = false;
+};
+</script>
