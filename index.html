@@ -1277,3 +1277,61 @@ header .marca small{display:block;margin-top:2px;font-size:10px;color:#eaf3ff !i
 document.querySelector("header .marca").innerHTML =
   '<div><img src="02-plazun-logo-blanco.png" alt="Plazun"><small>Compra · Vende · Encuentra todo</small></div>';
 </script>
+<style>
+#aviso{position:fixed;inset:0;background:#0a1a5c88;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+#aviso[hidden]{display:none}
+#aviso .tarj{background:linear-gradient(#eef4ff,#fff 45%);width:100%;max-width:340px;border-radius:26px;padding:22px 18px 18px;text-align:center;box-shadow:0 16px 40px #0a1a5c66;animation:sube .2s ease-out}
+@keyframes sube{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+#aviso .ico{width:62px;height:62px;margin:-46px auto 12px;border-radius:50%;background:linear-gradient(#3d9bff,#0050dd);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 6px 16px #0057ff66;border:4px solid #fff}
+#aviso .ico.alerta{background:linear-gradient(#ffd93b,#f5a800)}
+#aviso .ico.ok{background:linear-gradient(#35d46a,#0e9f45)}
+#aviso h4{margin:0 0 6px;font-size:19px;color:#0a1a5c}
+#aviso p{margin:0 0 14px;font-size:15px;color:#445;line-height:1.35}
+#aviso button{width:100%;padding:12px;margin:5px 0;border:0;border-radius:16px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+#aviso .si{background:linear-gradient(#2b8cff,#0047e0);color:#fff;box-shadow:0 4px 10px #0057ff44}
+#aviso .no{background:#eef1f7;color:#556}
+#aviso .mot{background:linear-gradient(#fff,#eaf2ff);color:#0a2a8a;border:2px solid #cfe0ff;text-align:left;padding:12px 14px}
+body.oscuro #aviso .tarj{background:#121212;color:#eee}
+body.oscuro #aviso h4{color:#fff}
+body.oscuro #aviso p{color:#bbb}
+body.oscuro #aviso .mot{background:#1b1b1b;border-color:#333;color:#eee}
+body.oscuro #aviso .no{background:#1b1b1b;color:#bbb}
+</style>
+
+<div id="aviso" hidden><div class="tarj" id="avisoCaja"></div></div>
+
+<script>
+function tarjeta(icono, clase, titulo, texto, botones){
+  $("avisoCaja").innerHTML =
+    '<div class="ico ' + clase + '">' + icono + '</div>' +
+    '<h4>' + titulo + '</h4>' + (texto ? '<p>' + texto + '</p>' : '') + botones;
+  $("aviso").hidden = false;
+}
+function cerrarAviso(){ $("aviso").hidden = true; }
+
+window.alert = function(msg){
+  const t = String(msg);
+  const ok = /gracias|listo|publicad/i.test(t);
+  const mal = /no se|error|completa|primero/i.test(t);
+  tarjeta(ok ? "✅" : (mal ? "⚠️" : "💡"), ok ? "ok" : (mal ? "alerta" : ""),
+    ok ? "¡Listo!" : (mal ? "Ojo" : "Plazun"), limpio(t),
+    '<button class="si" onclick="cerrarAviso()">Entendido</button>');
+};
+
+reportar = function(id){
+  if(!usuario){ alert("Primero entra con Google"); return; }
+  const motivos = [["🚫","Estafa"],["❌","Anuncio falso"],["😠","Contenido ofensivo"],["📦","Producto prohibido"],["❓","Otro motivo"]];
+  tarjeta("🚩","alerta","Reportar anuncio","¿Qué pasa con este anuncio?",
+    motivos.map(m => '<button class="mot" onclick="enviarReporte(' + Number(id) + ',\'' + m[1] + '\')">' + m[0] + ' ' + m[1] + '</button>').join("") +
+    '<button class="no" onclick="cerrarAviso()">Cancelar</button>');
+};
+
+async function enviarReporte(id, motivo){
+  cerrarAviso();
+  const {error} = await db.from("reportes").insert({
+    anuncio_id: id, usuario_id: usuario.id, motivo: motivo
+  });
+  if(error) alert("No se pudo reportar: " + error.message);
+  else alert("Gracias, recibimos tu reporte.");
+}
+</script>
