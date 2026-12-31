@@ -1071,3 +1071,20 @@ actualizarBanner();
 const pieC = document.querySelector("#panelCuenta .pie");
 if(pieC) pieC.innerHTML = "<b>Plazun</b> • Perú";
 </script>
+<style>
+.hero .cerca{position:absolute;right:14px;bottom:18px;z-index:2;transform:rotate(-6deg);font-family:"Brush Script MT","Segoe Script","Snell Roundhand",cursive;font-style:italic;font-weight:bold;font-size:26px;color:#fff;text-shadow:0 2px 8px #000a;pointer-events:none}
+.hero .cerca::after{content:"";display:block;height:5px;margin-top:2px;border-radius:5px;background:linear-gradient(90deg,#ff4fa3,#ff9bd0)}
+.hero .estrella{position:absolute;z-index:2;font-size:22px;pointer-events:none;filter:drop-shadow(0 2px 4px #0008)}
+.hero .estrella.e1{right:16px;top:16px}
+.hero .estrella.e2{right:64px;top:40px;font-size:15px}
+</style>
+
+<script>
+(function(){
+  const h = document.querySelector(".hero");
+  if(h.querySelector(".cerca")) return;
+  h.insertAdjacentHTML("beforeend",
+    '<div class="cerca">¡Más cerca de ti!</div>' +
+    '<span class="estrella e1">⭐</span><span class="estrella e2">✨</span>');
+})();
+</script>
