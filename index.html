@@ -1262,3 +1262,18 @@ pintarAvatar();
   header .busca{order:7 !important;flex:1 1 100% !important}
 }
 </style>
+<style>
+header{background:linear-gradient(#2b8cff,#0a4fd6) !important}
+body.oscuro header{background:#0a0a0a !important}
+header .marca{flex:1 1 auto}
+header .marca img{height:44px;width:auto;display:block;filter:drop-shadow(0 2px 4px #0a2a8a66)}
+header .marca small{display:block;margin-top:2px;font-size:10px;color:#eaf3ff !important}
+@media (max-width:599px){
+  header .marca img{height:38px}
+}
+</style>
+
+<script>
+document.querySelector("header .marca").innerHTML =
+  '<div><img src="02-plazun-logo-blanco.png" alt="Plazun"><small>Compra · Vende · Encuentra todo</small></div>';
+</script>
