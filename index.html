@@ -1057,3 +1057,17 @@ modo = function(m){
 
 vista("todo");
 </script>
+<script>
+actualizarBanner = function(){
+  document.querySelector(".hero h2").innerHTML =
+    'Compra y vende<br>en todo el Perú<br><b>sin redes complicadas</b>';
+  const foto = FOTO_BANNER[ciudadActual] || FOTO_BANNER["Todo el Perú"];
+  document.querySelector(".hero").style.background =
+    'url("' + foto + '") center right/cover no-repeat,' +
+    'linear-gradient(135deg,#f4f9ff,#8fc2ff 60%,#3d8bff)';
+};
+actualizarBanner();
+
+const pieC = document.querySelector("#panelCuenta .pie");
+if(pieC) pieC.innerHTML = "<b>Plazun</b> • Perú";
+</script>
