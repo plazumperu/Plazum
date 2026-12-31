@@ -1088,3 +1088,45 @@ if(pieC) pieC.innerHTML = "<b>Plazun</b> • Perú";
     '<span class="estrella e1">⭐</span><span class="estrella e2">✨</span>');
 })();
 </script>
+<style>
+/* CELULAR */
+@media (max-width:599px){
+  .hero{min-height:210px;padding:18px 14px}
+  .hero h2{font-size:25px !important}
+  .hero p{font-size:13px;max-width:240px}
+  .hero .cerca{font-size:19px;right:8px;bottom:10px}
+  .hero .estrella.e2{display:none}
+  .cat{padding:8px 2px;font-size:11px}
+  .cat img{width:46px !important;height:46px !important}
+  .tab{font-size:12px;padding:10px 2px}
+  header .marca b{font-size:24px}
+  header .marca small{font-size:10px}
+  header .zona{font-size:12px;padding:8px 10px}
+  header .icono{width:38px;height:38px;font-size:17px}
+  #panelCiudad .caja{width:280px}
+}
+/* IPAD */
+@media (min-width:600px) and (max-width:1023px){
+  .hero{min-height:260px}
+  .hero h2{font-size:34px !important}
+  .hero .cerca{font-size:28px}
+}
+/* COMPUTADORA */
+@media (min-width:1024px){
+  body{max-width:1200px}
+  #barra{max-width:1200px}
+  header{flex-wrap:nowrap}
+  header .busca{order:0;flex:1 1 320px}
+  .hero{min-height:320px;padding:40px 36px}
+  .hero h2{font-size:46px !important}
+  .hero p{font-size:17px;max-width:460px}
+  .hero .cerca{font-size:36px;right:30px;bottom:28px}
+  .hero .estrella.e1{right:36px;top:30px;font-size:30px}
+  .cats{grid-template-columns:repeat(4,1fr);gap:12px}
+  .cat img{width:80px !important;height:80px !important}
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .card img,.card .sin{height:150px}
+  .dos{grid-template-columns:3fr 2fr !important}
+  .dos.uno{grid-template-columns:1fr !important}
+}
+</style>
