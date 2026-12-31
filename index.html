@@ -1335,3 +1335,35 @@ async function enviarReporte(id, motivo){
   else alert("Gracias, recibimos tu reporte.");
 }
 </script>
+<style>
+.pubbo{width:100%;margin:2px 0 10px;padding:13px;border:0;border-radius:16px;font-size:16px;font-weight:700;font-family:inherit;color:#fff;cursor:pointer;background:linear-gradient(#a45bff,#7a2de0);box-shadow:0 5px 12px #7a2de055,inset 0 2px 2px #fff5}
+.pubbo.of{background:linear-gradient(#35d46a,#0e9f45);box-shadow:0 5px 12px #0e9f4555,inset 0 2px 2px #fff5}
+</style>
+
+<script>
+(function(){
+  if($("btnPubBo")) return;
+  const b = document.createElement("button");
+  b.id = "btnPubBo";
+  b.className = "pubbo";
+  b.onclick = function(){ publicarBO(); };
+  document.querySelector("#sec-bo .subtabs").insertAdjacentElement("afterend", b);
+})();
+
+function textoBO(){
+  const b = $("btnPubBo");
+  b.textContent = boActual === "busco" ? "📣 Publicar un Busco" : "🤝 Publicar un Ofrezco";
+  b.classList.toggle("of", boActual !== "busco");
+}
+
+function publicarBO(){
+  if(!usuario){ entrar(); return; }
+  $("categoria").value = boActual === "busco" ? "Busco" : "Ofrezco";
+  $("formulario").hidden = false;
+  $("formulario").scrollIntoView({behavior:"smooth"});
+}
+
+const boTabAntes = boTab;
+boTab = function(x){ boTabAntes(x); textoBO(); };
+textoBO();
+</script>
