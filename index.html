@@ -1165,3 +1165,20 @@ header .publicar span{width:18px;height:18px;line-height:18px;margin-right:4px}
   header .busca{order:0 !important;flex:1 1 140px !important;min-width:120px}
 }
 </style>
+<style>
+header .bolsa{background:none !important;box-shadow:none !important;width:56px;height:56px;padding:0}
+header .bolsa svg{width:100%;height:100%;filter:drop-shadow(0 4px 5px #0a3a9a55)}
+</style>
+
+<script>
+document.querySelector("header .bolsa").innerHTML = `
+<svg viewBox="0 0 64 64">
+  <path d="M4 38C6 52 16 59 31 59" fill="none" stroke="#ffc400" stroke-width="5" stroke-linecap="round"/>
+  <path d="M22 54L29 14H44C53 14 58 19 57 26C56 34 48 38 40 38H33L30 54Z M36 22H42C46 22 48 24 47.5 27C47 30 44 31 41 31H34.5Z"
+        fill="#fff" fill-rule="evenodd" stroke="#1d6bff" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M9 12l1.7 4.6 4.6 1.7-4.6 1.7L9 24.600l-1.7-4.6-4.6-1.7 4.6-1.7z" fill="#ffc400"/>
+  <path d="M19 5l1.1 3 3 1.1-3 1.1L19 13.200l-1.1-3-3-1.1 3-1.1z" fill="#ffd93b"/>
+</svg>`;
+const peq = document.querySelector("header .marca small");
+if(peq) peq.textContent = "Compra · Vende · Encuentra todo";
+</script>
