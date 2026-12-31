@@ -1027,3 +1027,33 @@ actualizarBanner = function(){
 };
 actualizarBanner();
 </script>
+<script>
+document.querySelector(".tabs").innerHTML = `
+  <div class="tab on" id="v-todo" onclick="vista('todo')">🧾 Todo</div>
+  <div class="tab" id="v-vendo" onclick="vista('vendo')">🏷️ Vendo</div>
+  <div class="tab" id="v-busco" onclick="vista('busco')">🔍 Busco</div>
+  <div class="tab" id="v-ofrezco" onclick="vista('ofrezco')">🤝 Ofrezco</div>`;
+
+function vista(v){
+  ["todo","vendo","busco","ofrezco"].forEach(x => $("v-" + x).classList.toggle("on", x === v));
+  $("formulario").hidden = true;
+  const bo = (v === "busco" || v === "ofrezco");
+  $("sec-dest").hidden = bo;
+  $("sec-bo").hidden = (v === "vendo");
+  document.querySelector(".dos").style.gridTemplateColumns = (v === "todo") ? "" : "1fr";
+  if(bo) boTab(v); else pintar();
+}
+
+modo = function(m){
+  modoActual = m;
+  if(m === "vender"){
+    if(!usuario){ entrar(); return; }
+    $("formulario").hidden = false;
+    $("formulario").scrollIntoView({behavior:"smooth"});
+    return;
+  }
+  vista(m === "busco" ? "busco" : "todo");
+};
+
+vista("todo");
+</script>
